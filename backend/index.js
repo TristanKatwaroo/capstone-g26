@@ -151,7 +151,9 @@ app.post("/api/process-video", ffmpegService.upload.single("file"), async (req, 
 
     await ffmpegService.extractAudio(videoPath, audioPath);
 
-    const transcript = await transcribeAudio(audioPath, submittedWordList);
+    const language = req.body.language;
+
+    const transcript = await transcribeAudio(audioPath, submittedWordList, language);
 
     const processedWords = filterblackList(
       transcript.words,
