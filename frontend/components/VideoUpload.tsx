@@ -24,6 +24,8 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
     [wordListInput]
   );
 
+  const [language, setLanguage] = useState("en");
+
   const [isUploading, setIsUploading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -122,6 +124,7 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
       formData.append("file", selectedFile);
 
       formData.append("wordList", JSON.stringify(parsedWords));
+      formData.append("language", language);
 
       const response = await fetch(`${API_BASE_URL}/api/process-video`, {
         method: "POST",
@@ -180,6 +183,26 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
         <p className="text-xs opacity-60 mt-2">
           Leave blank to use the default blacklist.
         </p>
+
+        <div className="mt-4">
+          <label className="block text-sm font-semibold mb-2">
+            Language
+          </label>
+          <select
+            value={language}
+            onChange={(event) => setLanguage(event.target.value)}
+            disabled={isUploading}
+            className="w-full rounded-md border border-foreground/20 bg-background px-3 py-2 text-sm outline-none focus:border-blue-500"
+          >
+            <option value="en">English</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+          </select>
+          <p className="text-xs opacity-60 mt-2">
+            For non-English audio, provide a word list in that language.
+          </p>
+        </div>
 
         {/* {parsedWords.length > 0 && (
           <div className="mt-4">

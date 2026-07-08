@@ -92,7 +92,7 @@ function censorVideo(inputFile, outputFile, muteSegments) {
       volumeFilter = "volume=1";
     }
 
-    console.log(`🎬 Running FFmpeg Censor...`);
+    console.log(`Running FFmpeg Censor...`);
 
     // 2. Spawn the FFmpeg process
     const ffmpegProcess = spawn(ffmpegpath, [
@@ -110,10 +110,10 @@ function censorVideo(inputFile, outputFile, muteSegments) {
 
     ffmpegProcess.on("close", (code) => {
       if (code === 0) {
-        console.log("✅ Censored video created successfully.");
+        console.log("Censored video created successfully.");
         resolve(outputFile);
       } else {
-        console.error(`❌ FFmpeg failed with code ${code}`);
+        console.error(`FFmpeg failed with code ${code}`);
         reject(new Error(`FFmpeg error code ${code}`));
       }
     });
