@@ -59,6 +59,16 @@ const transcribeAudio = async (filePath, customWordList = null, language = "en")
   }
 };
 
+// Normalize a word for accent-insensitive matching so a user's list matches regardless of diacritics
+function normalizeForMatch(word) {
+  return String(word)
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/ß/g, "ss")
+    .trim()
+    .toLowerCase();
+}
+
 const filterblackList = (words, customWordList = null) => {
   const activeList =
     Array.isArray(customWordList) && customWordList.length > 0
@@ -66,19 +76,20 @@ const filterblackList = (words, customWordList = null) => {
       : blackList;
 
   const normalizedList = activeList
-    .map((word) => String(word).trim().toLowerCase())
+    .map(normalizeForMatch)
     .filter(Boolean);
 
   return words.map(wordObj => {
+    // Keep accents in the displayed word; strip only surrounding punctuation.
     const cleanDisplayWord = wordObj.text.replace(/[.,?!:;\"]/g, "");
-    const comparisonWord = cleanDisplayWord.toLowerCase();
+    const comparisonWord = normalizeForMatch(cleanDisplayWord);
 
     const isMatch = normalizedList.includes(comparisonWord);
 
-    return { 
-      ...wordObj, 
+    return {
+      ...wordObj,
       text: cleanDisplayWord,
-      isCensored: isMatch 
+      isCensored: isMatch
     };
   });
 };
