@@ -296,16 +296,18 @@ const updateManualCensorRange = (id: string, start: number, end: number) => {
       setStatusMessage(`Video exported in ${exportSeconds}s.`);
 
     } catch (error) {
-      console.error("Export error:", error);
-      const isNetworkError = error instanceof TypeError;
-      setStatusMessage(
-        isNetworkError
-          ? "Error: Couldn't reach the server. It may be waking up, wait a moment and try again."
-          : "Error: Failed to export video. Please try again."
-      );
-    } finally {
-      setIsExporting(false);
-    }
+  console.error("Export error:", error);
+
+  const isNetworkError = error instanceof TypeError;
+
+  setStatusMessage(
+    isNetworkError
+      ? "Server is waking up. Please wait 10–20 seconds, then try exporting again."
+      : "Export failed. Please try again."
+  );
+} finally {
+  setIsExporting(false);
+}
   };
 
   // Everything below is JSX — HTML-like markup that React turns into DOM.

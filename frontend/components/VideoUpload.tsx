@@ -154,11 +154,14 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
         setStatusMessage("Processing complete, but no transcript returned.");
       }
     } catch (error) {
-      console.error("Upload failed:", error);
-      setStatusMessage("Error: Processing failed. Check console.");
-    } finally {
-      setIsUploading(false);
-    }
+  console.error("Upload failed:", error);
+
+  setStatusMessage(
+    "Server is waking up. Please wait 10–20 seconds, then try uploading again."
+  );
+} finally {
+  setIsUploading(false);
+}
   };
 
   return (
