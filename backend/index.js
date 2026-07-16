@@ -3,7 +3,8 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
-const path = require('path')
+const path = require('path');
+const pLimit = require('p-limit');
 const ffmpegService = require('./services/ffmpegService');
 const { transcribeAudio, filterblackList } = require('./services/transcriptionService');
 
@@ -14,16 +15,18 @@ const PORT = process.env.PORT || 8080;
 // const multer = require('multer');
 
 const allowedOrigins = [
-  "http://localhost:3000/",
+  "http://localhost:3000",
   process.env.FRONTEND_URL
-]
+];
 
 // --- MIDDLEWARE ---
 var corsOptions = {
   origin: allowedOrigins
-}
+};
+//Set limit of 2 tasks running at a time
+const limit = pLimit(2);
 
-app.use(cors(corsOptions))
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // const storage = multer.diskStorage({
@@ -87,6 +90,14 @@ app.post('/api/test-transcription', async (req, res) => {
   }
 });
 
+app.get('/api/stay-active', async (req, res) => {
+  //Cheap endpoint to keep Render backend active
+  console.log("Ping to keep server running!");
+  res.json({
+    message: "keep server running!"
+  })
+});
+
 app.get("/api/video/:filename", async (req, res) => {
   //Extract filename passed to url
   
@@ -148,13 +159,15 @@ app.post("/api/process-video", ffmpegService.upload.single("file"), async (req, 
 
     console.log(`Processing: ${videoPath}`);
     console.log("Submitted word list:", submittedWordList);
-
-    await ffmpegService.extractAudio(videoPath, audioPath);
-
+    console.log("Active count: "+limit.activeCount)
+    console.log("Pending: " + limit.pendingCount)
+    await limit(() => ffmpegService.extractAudio(videoPath, audioPath));
+    
     const language = req.body.language;
-
-    const transcript = await transcribeAudio(audioPath, submittedWordList, language);
-
+    console.log("Request entered route, waiting for queue...");
+    const transcript = await limit(() => transcribeAudio(audioPath, submittedWordList, language));
+    
+    console.log("Queue cleared, task is complete.");
     const processedWords = filterblackList(
       transcript.words,
       submittedWordList
@@ -198,7 +211,7 @@ app.post("/api/export-video", express.json(), async (req, res) => {
     }
 
     // 1. Run the FFmpeg Job
-    await ffmpegService.censorVideo(inputPath, outputPath, censorshipSegments);
+    await limit(() => ffmpegService.censorVideo(inputPath, outputPath, censorshipSegments));
 
     // 2. Send the file back to the user
     // res.download automatically sets the headers for a file download
