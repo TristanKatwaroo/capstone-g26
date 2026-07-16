@@ -162,13 +162,13 @@ const startManualDrag = (
 };
 
   return (
-    <div className="w-full border border-foreground/10 rounded-xl p-4 bg-foreground/5">
+    <div className="w-full border border-foreground/10 rounded-xl p-3 sm:p-4 bg-foreground/5">
       <div className="flex items-center justify-between mb-3 text-xs opacity-60">
         <span>0:00</span>
         <span>{formatTime(videoDuration || 0)}</span>
       </div>
 
-      <div className="relative h-12 rounded-full bg-foreground/10">
+      <div className="relative h-10 sm:h-12 rounded-full bg-foreground/10">
         {markers.map((marker) => {
           const left = getMarkerPosition(marker.start);
 
@@ -202,7 +202,7 @@ const startManualDrag = (
   <div className="mt-4">
     <div
       ref={manualTimelineRef}
-      className="relative h-10 rounded-full bg-blue-500/10 border border-blue-500/20 overflow-hidden"
+      className="relative mt-3 h-9 sm:h-10 rounded-full bg-blue-500/10 border border-blue-500/20 overflow-hidden"
       >   
       {manualSegments.map((segment) => {
         const left = getManualSegmentLeft(segment.start);
