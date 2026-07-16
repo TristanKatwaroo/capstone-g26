@@ -25,7 +25,7 @@ export default function ManualCensorControls({
   onDelete,
 }: ManualCensorControlsProps) {
   return (
-    <div className="w-full border border-foreground/10 rounded-xl p-4 bg-foreground/5">
+    <div className="w-full border border-foreground/10 rounded-xl p-4 sm:p-4 bg-foreground/5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
         <span className="text-sm font-semibold opacity-90">Manual Censors</span>
         <Button
@@ -60,7 +60,7 @@ export default function ManualCensorControls({
             >
               {/* Read the input as a number. If the field is empty this gives
                   NaN, and the parent's onUpdate leaves the value unchanged. */}
-              <label className="flex items-center gap-1.5 text-xs opacity-80">
+              <label className="flex w-full flex-col gap-1.5 text-xs opacity-80 sm:w-auto">
                 Start (s)
                 <input
                   type="number"
@@ -71,7 +71,7 @@ export default function ManualCensorControls({
                   onChange={(e) =>
                     onUpdate(seg.id, "start", e.currentTarget.valueAsNumber)
                   }
-                  className="w-20 rounded-md border border-foreground/20 bg-transparent px-2 py-1 font-mono text-sm"
+                  className="w-full sm:w-24 min-h-11 rounded-md border border-foreground/20 bg-transparent px-3 py-2 font-mono text-base sm:text-sm"
                 />
               </label>
 
@@ -86,7 +86,7 @@ export default function ManualCensorControls({
                   onChange={(e) =>
                     onUpdate(seg.id, "end", e.currentTarget.valueAsNumber)
                   }
-                  className="w-20 rounded-md border border-foreground/20 bg-transparent px-2 py-1 font-mono text-sm"
+                  className="w-full sm:w-24 min-h-11 rounded-md border border-foreground/20 bg-transparent px-3 py-2 font-mono text-base sm:text-sm"
                 />
               </label>
 
