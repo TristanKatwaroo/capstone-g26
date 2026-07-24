@@ -40,6 +40,7 @@ const upload = multer({
 
 function extractAudio(input_file, output_file) {
     return new Promise((resolve, reject) => {
+        // Take the mp4 (video) as input and convert it an audio file (mp3)
         const ffmpegProcess = spawn(ffmpegpath, ["-i", input_file, output_file]);
         
         ffmpegProcess.on('error', (error) => {

@@ -15,3 +15,6 @@ Thumbs.db
 
 #Ignore FFmpeg
 ffmpeg.exe
+
+#Ignore local file uploads
+**/backend/uploads/*
