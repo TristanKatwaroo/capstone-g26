@@ -21,7 +21,21 @@ const storage = multer.diskStorage({
   }
 });
 
-const upload = multer({storage});
+// Only accept the video formats we advertise (MP4 / MOV); reject anything else
+// before it's written to disk.
+const SUPPORTED_VIDEO_EXTENSIONS = [".mp4", ".mov"];
+
+const upload = multer({
+  storage,
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (SUPPORTED_VIDEO_EXTENSIONS.includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Unsupported file type. Please upload an MP4 or MOV video."));
+    }
+  },
+});
 
 
 function extractAudio(input_file, output_file) {

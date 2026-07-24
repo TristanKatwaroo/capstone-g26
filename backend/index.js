@@ -158,7 +158,17 @@ app.get("/api/video/:filename", async (req, res) => {
 
 });
 
-app.post("/api/process-video", ffmpegService.upload.single("file"), async (req, res) => {
+app.post(
+  "/api/process-video",
+  // Run the upload middleware and turn any rejection (e.g. unsupported file
+  // type) into a clean 400 instead of a generic server error.
+  (req, res, next) => {
+    ffmpegService.upload.single("file")(req, res, (err) => {
+      if (err) return res.status(400).json({ error: err.message });
+      next();
+    });
+  },
+  async (req, res) => {
   let videoPath = null;
   let audioPath = null;
 
