@@ -43,6 +43,7 @@ app.use(express.json());
 
 // --- ROUTES ---
 app.get('/api/test', (req, res) => {
+  //Used to keep server running before shutting down from inactivity
   console.log("Received a request at /api/test");
   res.json({ message: "Hello from the Express backend! 👋" });
 });
@@ -90,12 +91,36 @@ app.post('/api/test-transcription', async (req, res) => {
   }
 });
 
-app.get('/api/stay-active', async (req, res) => {
-  //Cheap endpoint to keep Render backend active
-  console.log("Ping to keep server running!");
-  res.json({
-    message: "keep server running!"
-  })
+app.get('/api/clean-storage', async (req, res) => {
+  //Clear the storage of files that are older than 30 minutes
+  try{
+    fileList = fs.readdirSync("uploads");
+    currentTime = Date.now();
+    //Calculate 30 minutes in milliseconds
+    fileMaxAge = 30 * 60 * 1000;
+
+    //Check if the folder is empty
+    if(fileList.length <= 1){
+      console.log("No files in the directory to clean");
+      return res.json({message: "No files to clear"});
+    }
+    for (const file of fileList){
+      //skips files that start with a . such as gitkeep
+      if(file.startsWith(".")){
+        continue;
+      }
+      fileAge = currentTime - fs.statSync(`uploads/${file}`).mtime;
+      if(fileAge > fileMaxAge){
+        fs.unlinkSync(`uploads/${file}`);
+      }
+      else{
+        console.log("file is not older than 30 mins: " + file);
+      };
+    };
+  }catch(e){
+    console.log("Failed to clear files from storage: " + e.message);
+    return res.status(500).json({error: "failed to clear files"});
+  };
 });
 
 app.get("/api/video/:filename", async (req, res) => {
