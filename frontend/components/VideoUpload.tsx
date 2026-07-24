@@ -14,6 +14,16 @@ interface VideoUploadProps {
   ) => void;
 }
 
+// Only the video formats we advertise. Checked on the client for instant
+// feedback; the backend enforces the same set as the real guard.
+const ACCEPTED_VIDEO_EXTENSIONS = [".mp4", ".mov"];
+
+function isSupportedVideo(file: File) {
+  return ACCEPTED_VIDEO_EXTENSIONS.some((ext) =>
+    file.name.toLowerCase().endsWith(ext)
+  );
+}
+
 export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -28,6 +38,10 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
 
   const [isUploading, setIsUploading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  // Real % while the video uploads; then an indeterminate "processing" phase
+  // for transcription/detection (which the backend can't report granularly).
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadPhase, setUploadPhase] = useState<"uploading" | "processing" | null>(null);
 
   const [isSavingWordList, setIsSavingWordList] = useState(false);
   const [wordListSaveMessage, setWordListSaveMessage] = useState<string | null>(null);
@@ -57,7 +71,12 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
-      setSelectedFile(event.target.files[0]);
+      const file = event.target.files[0];
+      if (!isSupportedVideo(file)) {
+        setStatusMessage("Error: Unsupported file type. Please upload an MP4 or MOV video.");
+        return;
+      }
+      setSelectedFile(file);
       setStatusMessage(null);
     }
   };
@@ -77,7 +96,12 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
     setIsDragging(false);
 
     if (event.dataTransfer.files && event.dataTransfer.files[0]) {
-      setSelectedFile(event.dataTransfer.files[0]);
+      const file = event.dataTransfer.files[0];
+      if (!isSupportedVideo(file)) {
+        setStatusMessage("Error: Unsupported file type. Please upload an MP4 or MOV video.");
+        return;
+      }
+      setSelectedFile(file);
       setStatusMessage(null);
     }
   };
@@ -118,24 +142,47 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
 
     setIsUploading(true);
     setStatusMessage(null);
+    setUploadPhase("uploading");
+    setUploadProgress(0);
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+    formData.append("wordList", JSON.stringify(parsedWords));
+    formData.append("language", language);
 
     try {
-      const formData = new FormData();
-      formData.append("file", selectedFile);
+      // Use XHR instead of fetch so we can report real upload progress.
+      const data = await new Promise<any>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", `${API_BASE_URL}/api/process-video`);
 
-      formData.append("wordList", JSON.stringify(parsedWords));
-      formData.append("language", language);
+        // Real % as the video bytes upload.
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) {
+            setUploadProgress(Math.round((event.loaded / event.total) * 100));
+          }
+        };
 
-      const response = await fetch(`${API_BASE_URL}/api/process-video`, {
-        method: "POST",
-        body: formData,
+        // Upload finished -> server is now transcribing/detecting, which we
+        // can't measure, so switch to an indeterminate "processing" state.
+        xhr.upload.onload = () => setUploadPhase("processing");
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              resolve(JSON.parse(xhr.responseText));
+            } catch {
+              reject(new Error("Invalid server response"));
+            }
+          } else {
+            reject(new Error(`Server error: ${xhr.status}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error("Network error"));
+
+        xhr.send(formData);
       });
 
-      if (!response.ok) {
-        throw new Error(`Server error: ${response.statusText}`);
-      }
-
-      const data = await response.json();
       console.log("Processing Results:", data);
 
       if (data.words) {
@@ -158,6 +205,7 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
       setStatusMessage("Error: Processing failed. Check console.");
     } finally {
       setIsUploading(false);
+      setUploadPhase(null);
     }
   };
 
@@ -304,12 +352,20 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
             id="dropzone-file"
             type="file"
             className="hidden"
-            accept="video/*"
+            accept=".mp4,.mov,video/mp4,video/quicktime"
             onChange={handleFileChange}
             disabled={isUploading}
           />
         </label>
       </div>
+
+      {/* Show a file-type rejection here when nothing is selected yet
+          (the status banner below only renders once a file is chosen). */}
+      {!selectedFile && statusMessage && (
+        <div className="p-3 rounded-lg text-sm text-center bg-red-500/10 text-red-600 border border-red-500/20">
+          {statusMessage}
+        </div>
+      )}
 
       {/* Selected File Feedback & Action Button */}
       {selectedFile && (
@@ -339,7 +395,9 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
             {isUploading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin text-white" />
-                Processing...
+                {uploadPhase === "uploading"
+                  ? `Uploading ${uploadProgress}%`
+                  : "Analyzing..."}
               </>
             ) : (
               <>
@@ -348,6 +406,16 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
               </>
             )}
           </Button>
+
+          {/* Real progress bar while the video uploads. */}
+          {isUploading && uploadPhase === "uploading" && (
+            <div className="w-full h-2 rounded-full bg-foreground/10 overflow-hidden">
+              <div
+                className="h-full bg-blue-600 transition-all duration-200"
+                style={{ width: `${uploadProgress}%` }}
+              />
+            </div>
+          )}
 
           {statusMessage && (
             <div
