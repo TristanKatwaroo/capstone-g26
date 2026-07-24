@@ -210,7 +210,7 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
   };
 
   return (
-    <div className="w-full max-w-2xl flex flex-col gap-6">
+    <div className="w-full max-w-2xl px-3 sm:px-4 flex flex-col gap-6">
       {/* Word List Input */}
       <div className="p-4 border border-foreground/10 rounded-lg bg-foreground/5">
         <label className="block text-sm font-semibold mb-2">
@@ -371,7 +371,7 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
       {selectedFile && (
         <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-top-4 duration-300">
           <div className="p-4 border border-green-500/50 rounded-lg flex items-center justify-between bg-green-500/10">
-            <div className="flex items-center space-x-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-green-600 dark:text-green-400 font-medium">
                 Selected:
               </span>

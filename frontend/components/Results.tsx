@@ -318,10 +318,10 @@ const updateManualCensorRange = (id: string, start: number, end: number) => {
   // (renamed because `class` is reserved), and the strings are Tailwind CSS
   // utility classes for styling.
   return (
-    <div className="w-full max-w-4xl animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="w-full max-w-4xl px-3 sm:px-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
         <div>
             <h2 className="text-2xl font-bold">Review Detections</h2>
             <p className="text-sm opacity-60 mt-1">
@@ -332,7 +332,7 @@ const updateManualCensorRange = (id: string, start: number, end: number) => {
             type="button"
             variant="secondary"
             onClick={onReset}
-            className="inline-flex items-center gap-2"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2"
           >
             <RotateCcw className="h-4 w-4" />
             Upload New Video
@@ -348,7 +348,7 @@ const updateManualCensorRange = (id: string, start: number, end: number) => {
             ref={videoRef}
             src={resolvedVideoUrl}
             controls
-            className="w-full max-h-[500px]"
+            className="w-full max-h-[260px] sm:max-h-[400px] lg:max-h-[500px]"
             onLoadedMetadata={(event) => {
               setVideoDuration(event.currentTarget.duration);
             }}
@@ -398,13 +398,13 @@ const updateManualCensorRange = (id: string, start: number, end: number) => {
         )}
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="min-w-[720px] w-full text-left text-sm">
             <thead className="bg-foreground/5 border-b border-foreground/10">
               <tr>
-                <th className="px-6 py-4 font-semibold opacity-90">Word Detected</th>
-                <th className="px-6 py-4 font-semibold opacity-90">Timestamp</th>
-                <th className="px-6 py-4 font-semibold opacity-90">Confidence</th>
-                <th className="px-6 py-4 font-semibold opacity-90 text-right">Censored</th>
+                <th className="px-4 py-3 sm:px-6 sm:py-4 font-semibold opacity-90">Word Detected</th>
+                <th className="px-4 py-3 sm:px-6 sm:py-4 font-semibold opacity-90">Timestamp</th>
+                <th className="px-4 py-3 sm:px-6 sm:py-4 font-semibold opacity-90">Confidence</th>
+                <th className="px-4 py-3 sm:px-6 sm:py-4 font-semibold opacity-90 text-right">Censored</th>
               </tr>
             </thead>
             {/* Render one <tr> per word. `.map` turns the list into a list of
@@ -423,18 +423,18 @@ const updateManualCensorRange = (id: string, start: number, end: number) => {
                             : "opacity-60 hover:opacity-100 hover:bg-foreground/5"
                     }`}
                 >
-                  <td className="px-6 py-4 font-medium text-red-600 dark:text-red-400">
+                  <td className="px-4 py-3 sm:px-6 sm:py-4 font-medium text-red-600 dark:text-red-400">
                     {word.text}
                   </td>
-                  <td className="px-6 py-4 opacity-70 font-mono">
+                  <td className="px-4 py-3 sm:px-6 sm:py-4 opacity-70 font-mono">
                     {formatTime(word.start / 1000)} - {formatTime(word.end / 1000)}
                   </td>
-                  <td className="px-6 py-4 opacity-70">
+                  <td className="px-4 py-3 sm:px-6 sm:py-4 opacity-70">
                     {(word.confidence * 100).toFixed(1)}%
                   </td>
                   {/* Stop the row's seek-on-click from firing when the user is just flipping the censor toggle. */}
                   <td
-                    className="px-6 py-4 text-right"
+                    className="px-4 py-3 sm:px-6 sm:py-4 text-right"
                     onClick={(event) => event.stopPropagation()}
                   >
                     {/* CSS-only toggle: hidden checkbox drives the styled div via peer-checked. */}
