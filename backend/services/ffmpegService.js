@@ -60,8 +60,14 @@ function extractAudio(input_file, output_file) {
     });
 };
 
+//Testing function (not used)
 function mergeAudioVideo(videofile, audiofile){
-
+  //Take a video and audio file as inputs -i
+  // copy the video stream without re-encoding it -c:v copy
+  // encode the replacement audio -c:a aac
+  //Get the first video stream of the first input -map 0:v:0
+  // Get the first audio stream from the second input -map 1:a:0
+  // Destination location of final output
   const ffmpegProcess = spawn(ffmpegpath, ["-i", videofile, "-i", audiofile, "-c:v", "copy", "-c:a", "aac", "-map", "0:v:0", "-map", "1:a:0", "uploads/output.mp4"]);
 
   ffmpegProcess.on("error", (error) => [
