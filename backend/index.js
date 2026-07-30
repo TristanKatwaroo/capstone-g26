@@ -23,8 +23,9 @@ const allowedOrigins = [
 var corsOptions = {
   origin: allowedOrigins
 };
-//Set limit of 2 tasks running at a time
-const limit = pLimit(2);
+//Set limit of tasks running at a time
+const MAX_CONCURRENCY = parseInt(process.env.MAX_CONCURRENCY) || 5;
+const limit = pLimit(MAX_CONCURRENCY);
 
 app.use(cors(corsOptions));
 app.use(express.json());
@@ -99,24 +100,21 @@ app.get('/api/clean-storage', async (req, res) => {
     //Calculate 30 minutes in milliseconds
     fileMaxAge = 30 * 60 * 1000;
 
-    //Check if the folder is empty
-    if(fileList.length <= 1){
-      console.log("No files in the directory to clean");
-      return res.json({message: "No files to clear"});
-    }
     for (const file of fileList){
       //skips files that start with a . such as gitkeep
       if(file.startsWith(".")){
         continue;
       }
-      fileAge = currentTime - fs.statSync(`uploads/${file}`).mtime;
+      fileAge = currentTime - fs.statSync(`uploads/${file}`).mtime.getTime();
       if(fileAge > fileMaxAge){
         fs.unlinkSync(`uploads/${file}`);
       }
       else{
-        console.log("file is not older than 30 mins: " + file);
+        console.log("A file is not older than 30 minutes");
+        return res.json({message: "Some file(s) are not older than 30 minutes"});
       };
     };
+    return res.json({message: "Cleared all files"})
   }catch(e){
     console.log("Failed to clear files from storage: " + e.message);
     return res.status(500).json({error: "failed to clear files"});
@@ -163,6 +161,8 @@ app.post(
   // Run the upload middleware and turn any rejection (e.g. unsupported file
   // type) into a clean 400 instead of a generic server error.
   (req, res, next) => {
+    console.log("Active count: "+limit.activeCount)
+    console.log("Pending: " + limit.pendingCount)
     ffmpegService.upload.single("file")(req, res, (err) => {
       if (err) return res.status(400).json({ error: err.message });
       next();
@@ -194,15 +194,13 @@ app.post(
 
     console.log(`Processing: ${videoPath}`);
     console.log("Submitted word list:", submittedWordList);
-    console.log("Active count: "+limit.activeCount)
-    console.log("Pending: " + limit.pendingCount)
+    // console.log("Active count: "+limit.activeCount)
+    // console.log("Pending: " + limit.pendingCount)
     await limit(() => ffmpegService.extractAudio(videoPath, audioPath));
     
     const language = req.body.language;
-    console.log("Request entered route, waiting for queue...");
     const transcript = await limit(() => transcribeAudio(audioPath, submittedWordList, language));
     
-    console.log("Queue cleared, task is complete.");
     const processedWords = filterblackList(
       transcript.words,
       submittedWordList
