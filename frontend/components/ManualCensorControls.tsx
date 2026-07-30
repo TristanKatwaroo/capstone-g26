@@ -25,8 +25,8 @@ export default function ManualCensorControls({
   onDelete,
 }: ManualCensorControlsProps) {
   return (
-    <div className="w-full border border-foreground/10 rounded-xl p-4 bg-foreground/5">
-      <div className="flex items-center justify-between mb-3">
+    <div className="w-full border border-foreground/10 rounded-xl p-4 sm:p-4 bg-foreground/5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
         <span className="text-sm font-semibold opacity-90">Manual Censors</span>
         <Button
           type="button"
@@ -34,7 +34,7 @@ export default function ManualCensorControls({
           size="sm"
           onClick={onAdd}
           disabled={!isVideoReady}
-          className="inline-flex items-center gap-1.5"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5"
         >
           <Plus className="h-4 w-4" />
           Add Manual Censor
@@ -56,11 +56,11 @@ export default function ManualCensorControls({
           {segments.map((seg) => (
             <li
               key={seg.id}
-              className="flex items-center gap-3 rounded-lg border border-foreground/10 bg-background/40 px-3 py-2"
+              className="flex flex-col gap-3 sm:flex-row sm:items-center rounded-lg border border-foreground/10 bg-background/40 px-3 py-2"
             >
               {/* Read the input as a number. If the field is empty this gives
                   NaN, and the parent's onUpdate leaves the value unchanged. */}
-              <label className="flex items-center gap-1.5 text-xs opacity-80">
+              <label className="flex w-full flex-col gap-1.5 text-xs opacity-80 sm:w-auto">
                 Start (s)
                 <input
                   type="number"
@@ -71,7 +71,7 @@ export default function ManualCensorControls({
                   onChange={(e) =>
                     onUpdate(seg.id, "start", e.currentTarget.valueAsNumber)
                   }
-                  className="w-20 rounded-md border border-foreground/20 bg-transparent px-2 py-1 font-mono text-sm"
+                  className="w-full sm:w-24 min-h-11 rounded-md border border-foreground/20 bg-transparent px-3 py-2 font-mono text-base sm:text-sm"
                 />
               </label>
 
@@ -86,7 +86,7 @@ export default function ManualCensorControls({
                   onChange={(e) =>
                     onUpdate(seg.id, "end", e.currentTarget.valueAsNumber)
                   }
-                  className="w-20 rounded-md border border-foreground/20 bg-transparent px-2 py-1 font-mono text-sm"
+                  className="w-full sm:w-24 min-h-11 rounded-md border border-foreground/20 bg-transparent px-3 py-2 font-mono text-base sm:text-sm"
                 />
               </label>
 
@@ -96,7 +96,7 @@ export default function ManualCensorControls({
                 size="icon-sm"
                 onClick={() => onDelete(seg.id)}
                 aria-label="Delete manual censor"
-                className="ml-auto text-red-600 dark:text-red-400"
+                className="self-end sm:ml-auto text-red-600 dark:text-red-400"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
