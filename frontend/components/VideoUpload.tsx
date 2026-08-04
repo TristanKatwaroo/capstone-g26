@@ -55,6 +55,10 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
           setWordListInput(savedList.words.join(", "));
           // setWordListSaveMessage("Saved word list loaded.");
         }
+
+        if (savedList?.language) {
+          setLanguage(savedList.language);
+        }
       } catch (error: any) {
         console.log("Failed to load saved word list:", {
           message: error?.message,
@@ -116,7 +120,7 @@ export default function VideoUpload({ onAnalysisComplete }: VideoUploadProps) {
     setWordListSaveMessage(null);
 
     try {
-      await saveWordList(parsedWords);
+      await saveWordList(parsedWords, language);
       setWordListSaveMessage("Word list saved successfully.");
     } catch (error: any) {
       console.log("Failed to save word list:", {

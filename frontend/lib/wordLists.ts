@@ -40,7 +40,7 @@ export async function getSavedWordList() {
   return data;
 }
 
-export async function saveWordList(words: string[]) {
+export async function saveWordList(words: string[], language: string) {
   const supabase = createClient();
 
   const {
@@ -63,6 +63,7 @@ export async function saveWordList(words: string[]) {
       .from("word_lists")
       .update({
         words,
+        language,
         updated_at: new Date().toISOString(),
       })
       .eq("id", existing.id)
@@ -82,6 +83,7 @@ export async function saveWordList(words: string[]) {
       user_id: user.id,
       name: "Default Word List",
       words,
+      language,
     })
     .select()
     .single();
