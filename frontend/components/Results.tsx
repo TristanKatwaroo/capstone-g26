@@ -240,12 +240,10 @@ const updateManualCensorRange = (id: string, start: number, end: number) => {
     setIsExporting(true);
     setStatusMessage(null);
 
-    // Build the list of time ranges to mute from the still-selected words,
-    // converting their times from ms to the seconds the backend expects.
-    // (Manual censors are already in seconds and would be added here later.)
+    // Build the list of time ranges to mute from the still-selected words
     const WORD_PAD = 0.1; // seconds of padding on each side
     const MIN_MUTE = 0.2; // seconds — minimum mute window
-   const automaticSegmentsToMute = words
+    const automaticSegmentsToMute = words
       .filter((w) => w.isSelected)
       .map((w) => {
         const start = Math.max(0, w.start / 1000 - WORD_PAD);
